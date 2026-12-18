@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don&#39;t break the chain</title>
+<meta name="claude:search" content="A daily habit tracker built on the don't-break-the-chain method. Add habits like uploading a video or working out, open one and mark today done each day you do it, and watch a chain of filled days grow on a monthly calendar with current and best streaks. Bold red header with today's done count; works on phone and desktop. Also known as a streak tracker or Seinfeld calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121011);--ink:light-dark(#17120f,#f3eeeb);--mute:light-dark(#6d635e,#a59c97);--line:light-dark(#ebe4e0,#2d2725);--card:light-dark(#ffffff,#1a1716);--soft:light-dark(#f6f1ee,#221d1c);--red:light-dark(#d9271c,#ff4b3e);--band:light-dark(#d9271c,#a81c13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.mk{font-family:'Permanent Marker',cursive;font-weight:400}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:1240px;margin:0 auto}
+.top .row{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.top h1{font-size:clamp(34px,6.5vw,52px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.dt{font-weight:600;opacity:.88;margin-bottom:6px}
+.add{background:#fff;color:#a81c13;border:0;border-radius:999px;padding:0 22px;font-weight:700;min-height:48px}
+.add:focus-visible{outline-color:#fff}
+.today{display:flex;align-items:center;gap:14px 24px;margin-top:22px;flex-wrap:wrap}
+.score{display:flex;align-items:center;gap:14px}
+.big{font-size:clamp(60px,11vw,92px);line-height:.95}
+.lbl{font-weight:700;font-size:18px}
+#msg{opacity:.92;max-width:30ch}
+</style>
+<header class="top"><div class="wrap">
+  <div class="row">
+    <div><p class="dt" id="date"></p><h1>Don't break the chain</h1></div>
+    <button class="add" data-new>+ New habit</button>
+  </div>
+  <div class="today">
+    <div class="score"><div class="big mk" id="score">0</div><div><p class="lbl">done today</p><p id="msg">Loading your chains…</p></div></div>
+  </div>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:22px 16px 72px;display:grid;gap:24px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}#detail{position:sticky;top:16px}.back{display:none}}
+.list{display:grid;gap:12px}
+.card{--c:#d9271c;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"n t" "ch ch";gap:12px 14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 14px 16px;cursor:pointer}
+.card.sel{border-color:var(--c);box-shadow:0 0 0 1.5px var(--c)}
+.num{grid-area:n;font-size:40px;line-height:1;color:var(--c);min-width:50px;text-align:center}
+.open{grid-area:t;background:none;border:0;padding:0;text-align:left;min-height:44px}
+.open h3{margin:0;font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:14px}
+.chain{grid-area:ch;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
+.chain i{aspect-ratio:1;border-radius:6px;background:var(--soft);position:relative}
+.chain i.on{background:var(--c)}
+.chain i.j::before{content:"";position:absolute;right:100%;top:36%;height:28%;width:5px;background:var(--c)}
+.chain i.t{outline:2px dashed var(--c);outline-offset:1px}
+.addrow{border:2px dashed var(--line);background:none;border-radius:18px;min-height:56px;font-weight:700;color:var(--mute)}
+.empty{background:var(--soft);border-radius:22px;padding:24px}
+.empty h2{margin:0 0 6px;font-size:28px;line-height:1.1}
+.presets{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.presets button{border:2px solid var(--k,var(--line));background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+#note{font-size:14px;color:var(--mute);margin-top:4px}
+</style>
+<main>
+  <section>
+    <div class="list" id="list"><p class="meta">Loading your chains…</p></div>
+    <p id="note"></p>
+  </section>
+
+<style>
+#detail{--c:#d9271c;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px}
+@media(max-width:899px){#detail{position:fixed;inset:0;z-index:20;border:0;border-radius:0;overflow:auto;padding:16px 16px 40px;transform:translateY(102%);visibility:hidden;transition:transform .25s,visibility .25s}#detail.open{transform:none;visibility:visible}}
+.dh{display:flex;align-items:center;gap:10px}
+.dh h2{flex:1;margin:0;font-size:clamp(24px,4vw,32px);line-height:1.1;overflow-wrap:anywhere}
+.ghost{background:var(--soft);border:0;border-radius:999px;min-height:44px;min-width:44px;padding:0 16px;font-weight:600}
+.ghost:disabled{opacity:.35}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.stats div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:30px;line-height:1.15;color:var(--c)}
+.stats span{font-size:13px;color:var(--mute)}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mnav h3{margin:0;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.cal .wd{font-size:13px;color:var(--mute);text-align:center}
+.cal button{aspect-ratio:1;border:0;border-radius:10px;background:var(--soft);position:relative;font-weight:600;font-size:15px;padding:0}
+.cal button.on{background:var(--c);color:#fff}
+.cal button.j::before{content:"";position:absolute;right:100%;top:38%;height:24%;width:6px;background:var(--c)}
+.cal button.t{box-shadow:inset 0 0 0 3px var(--c)}
+.cal button.on.t{box-shadow:inset 0 0 0 3px rgba(255,255,255,.65)}
+.cal button:disabled{opacity:.35}
+.hint{margin-top:12px}
+.pri{background:var(--red);color:#fff;border:0;border-radius:999px;min-height:48px;padding:0 22px;font-weight:700}
+.wide{width:100%;margin-top:16px;background:var(--c)}
+.steps{padding-left:22px;margin:14px 0 0;display:grid;gap:12px}
+.howto h2{margin:0;font-size:28px;line-height:1.1}
+</style>
+  <section id="detail" aria-live="polite"></section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.ov.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 18px 26px}
+@media(min-width:600px){.ov{align-items:center;padding:16px}.sheet{border-radius:22px}}
+.sheet h2{margin:0 0 16px;font-size:24px}
+.sheet label{display:block;font-weight:600;margin:14px 0 8px}
+.sheet input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--k);padding:0}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:22px}
+.danger{margin-right:auto;background:none;border:0;color:var(--red);font-weight:700;min-height:44px;padding:0 4px}
+.err{color:var(--red);font-size:14px;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:none;gap:12px;align-items:center;z-index:60;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#toast.show{display:flex}
+#toast p{padding:8px 0}
+#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 10px}
+</style>
+<div class="ov" id="ov">
+  <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="dt" novalidate>
+    <div id="fm">
+      <h2 id="dt">New daily habit</h2>
+      <label for="hname">What will you do every day?</label>
+      <input id="hname" type="text" maxlength="60" placeholder="Upload a YouTube video" autocomplete="off">
+      <p class="err" id="ferr" hidden>Give the habit a name.</p>
+      <label>Colour</label>
+      <div class="sw" id="sw"></div>
+      <div class="acts">
+        <button type="button" class="danger" id="del">Delete</button>
+        <button type="button" class="ghost" id="cancel">Cancel</button>
+        <button type="submit" class="pri">Save</button>
+      </div>
+    </div>
+    <div id="confirm" hidden>
+      <h2>Delete this habit?</h2>
+      <p id="ctext"></p>
+      <div class="acts">
+        <button type="button" class="ghost" id="keep">Keep it</button>
+        <button type="button" class="pri" id="del2">Delete</button>
+      </div>
+    </div>
+  </form>
+</div>
+<div id="toast" role="status"><p id="tmsg"></p><button id="tact" hidden></button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const COLORS=['#d9271c','#ef6c1a','#d99a00','#1f9d55','#1477d1','#6b4ce0','#d4307f','#0e9696'];
+const okc=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:COLORS[0];
+const PRESETS=[['Upload a YouTube video','#d9271c'],['Work out','#ef6c1a'],['Read 20 pages','#1477d1'],['Write 500 words','#6b4ce0'],['Practice English','#0e9696'],['No sugar','#1f9d55']];
+const MILES=[3,7,14,21,30,50,75,100,150,200,250,300,365,500,1000];
+const LS='dbtc-habits-v1';
+
+let habits=[],sel=null,sheetOpen=false,mode='loading',slow=false,note='',db=null,base='',vm=null,edit=null,color=COLORS[0],lt=null,tt=null,tfn=null;
+let today=key(new Date());
+const timers={},chains={},pend=new Set(),gone=new Set();
+const isDesk=()=>matchMedia('(min-width:900px)').matches;
+const sorted=()=>[...habits].sort((a,b)=>(a.order-b.order)||String(a.created).localeCompare(String(b.created)));
+
+function stats(h){
+  const D=h.days||{};let cur=0,d=parse(today);
+  if(!D[today])d=add(d,-1);
+  while(D[key(d)]){cur++;d=add(d,-1)}
+  const ks=Object.keys(D).filter(k=>D[k]&&k<=today).sort();let best=0,run=0,prev=null;
+  for(const k of ks){run=prev&&key(add(parse(prev),1))===k?run+1:1;best=Math.max(best,run);prev=k}
+  return{cur,best,total:ks.length,doneToday:!!D[today]};
+}
+
+/* ---------- storage ---------- */
+function lsLoad(){try{const a=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(habits))}catch(e){}}
+function save(h){
+  if(mode==='local'){lsSave();return}
+  if(mode!=='db')return;
+  pend.add(h.id);clearTimeout(timers[h.id]);
+  timers[h.id]=setTimeout(()=>{
+    delete timers[h.id];
+    const data={name:h.name,color:h.color,created:h.created,order:h.order,days:{...h.days}};
+    chains[h.id]=(chains[h.id]||Promise.resolve())
+      .then(()=>db.doc(base+'/'+h.id).set(data))
+      .then(()=>{if(!timers[h.id])pend.delete(h.id)},()=>{pend.delete(h.id);toast('Couldn’t save that change. Check your connection and try again.')});
+  },350);
+}
+function drop(h){
+  if(mode==='local'){lsSave();return}
+  if(mode!=='db')return;
+  clearTimeout(timers[h.id]);delete timers[h.id];pend.delete(h.id);gone.add(h.id);
+  chains[h.id]=(chains[h.id]||Promise.resolve())
+    .then(()=>db.doc(base+'/'+h.id).delete())
+    .then(()=>{},()=>toast('Couldn’t delete that habit. Try again.'))
+    .finally(()=>{if(!habits.some(x=>x.id===h.id))gone.delete(h.id)});
+}
+
+/* ---------- render ---------- */
+function renderTop(){
+  const list=sorted(),done=list.filter(h=>h.days?.[today]).length;
+  $('#date').textContent=parse(today).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#score').textContent=list.length?`${done}/${list.length}`:'0';
+  let msg;
+  if(mode==='loading')msg='Loading your chains…';
+  else if(!list.length)msg='Add your first habit to start a chain.';
+  else if(done===list.length)msg='Every link added today. See you tomorrow.';
+  else{const left=list.length-done;msg=(new Date().getHours()>=19?'Evening check: ':'')+`${left} ${left>1?'links':'link'} still open today.`}
+  $('#msg').textContent=msg;
+}
+function renderList(){
+  const list=sorted(),el=$('#list');
+  if(!list.length){
+    el.innerHTML=mode==='loading'?'<p class="meta">Loading your chains…</p>':
+      `<div class="empty"><h2>Start your first chain</h2><p>Pick something you want to do every single day. Tap a suggestion or make your own.</p><div class="presets">${PRESETS.map(([n,c],i)=>`<button data-preset="${i}" style="--k:${c}">${esc(n)}</button>`).join('')}<button data-new>+ Custom habit</button></div></div>`;
+  }else{
+    const t=parse(today);
+    el.innerHTML=list.map(h=>{
+      const s=stats(h),D=h.days||{},cells=[];
+      for(let i=13;i>=0;i--){const k=key(add(t,-i)),on=!!D[k],j=on&&i<13&&D[key(add(t,-i-1))];cells.push(`<i class="${on?'on':''}${j?' j':''}${i===0?' t':''}"></i>`)}
+      return `<article class="card${sel===h.id?' sel':''}" data-id="${esc(h.id)}" style="--c:${okc(h.color)}">
+        <div class="num mk" title="Current chain">${s.cur}</div>
+        <button class="open" data-open="${esc(h.id)}"><h3>${esc(h.name)}</h3><div class="meta">${s.cur}-day chain · best ${s.best}${!s.doneToday&&s.cur?' · do it today to keep it':''}</div></button>
+        <div class="chain" aria-hidden="true">${cells.join('')}</div></article>`;
+    }).join('')+'<button class="addrow" data-new>+ Add another habit</button>';
+  }
+  $('#note').textContent=slow&&mode==='loading'?'Still loading your saved chains…':note;
+}
+function renderDetail(){
+  const el=$('#detail'),h=habits.find(x=>x.id===sel);
+  if(!h){
+    el.classList.remove('open');el.style.removeProperty('--c');
+    el.innerHTML=`<div class="howto"><h2>How the chain works</h2><ol class="steps"><li><b>Pick daily habits.</b> Uploading a YouTube video, a workout, reading — anything you want to do every day.</li><li><b>Add a link each day.</b> Open a habit and tap Mark today done once today's work is finished.</li><li><b>Don't break the chain.</b> Every day in a row grows your streak. Miss a day and the count starts again from zero.</li></ol><p class="meta hint">Open a habit to see its full calendar and fill in days you forgot.</p></div>`;
+    return;
+  }
+  if(!vm)vm=parse(today.slice(0,8)+'01');
+  const s=stats(h),D=h.days||{},y=vm.getFullYear(),m=vm.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;
+  let md=0,me=0,cells=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<span class="wd">${d}</span>`).join('')+'<span></span>'.repeat(lead);
+  for(let d=1;d<=n;d++){
+    const dt=new Date(y,m,d),k=key(dt),on=!!D[k],fut=k>today,j=on&&(lead+d-1)%7!==0&&D[key(add(dt,-1))];
+    if(!fut){me++;if(on)md++}
+    cells+=`<button data-day="${k}" class="${on?'on':''}${j?' j':''}${k===today?' t':''}"${fut?' disabled':''} aria-pressed="${on}" aria-label="${dt.toLocaleDateString(undefined,{day:'numeric',month:'long'})}${on?', done':''}">${d}</button>`;
+  }
+  const nextOff=key(new Date(y,m+1,1))>today;
+  el.style.setProperty('--c',okc(h.color));
+  el.innerHTML=`<div class="dh"><button class="ghost back" data-back aria-label="Back to habits">‹ Back</button><h2>${esc(h.name)}</h2><button class="ghost" data-edit="${esc(h.id)}">Edit</button></div>
+    <div class="stats"><div><b class="mk">${s.cur}</b><span>Current chain</span></div><div><b class="mk">${s.best}</b><span>Best chain</span></div><div><b class="mk">${s.total}</b><span>Days done</span></div><div><b class="mk">${me?Math.round(md/me*100):0}%</b><span>This month</span></div></div>
+    <div class="mnav"><button class="ghost" data-m="-1" aria-label="Previous month">‹</button><h3>${vm.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3><button class="ghost" data-m="1" aria-label="Next month"${nextOff?' disabled':''}>›</button></div>
+    <div class="cal">${cells}</div>
+    <p class="meta hint">Tap any past day to add or remove a link. Future days stay locked.</p>
+    <button class="pri wide" data-tog="${esc(h.id)}">${s.doneToday?'Undo today':'Mark today done'}</button>`;
+  el.classList.toggle('open',sheetOpen&&!isDesk());
+}
+function render(){
+  renderTop();renderList();renderDetail();
+  document.body.style.overflow=sheetOpen&&sel&&!isDesk()?'hidden':'';
+}
+
+/* ---------- actions ---------- */
+function toggle(id,k){
+  const h=habits.find(x=>x.id===id);if(!h||k>today)return;
+  const days={...h.days},was=!!days[k];
+  if(was)delete days[k];else days[k]=1;
+  h.days=days;save(h);render();
+  if(!was&&k===today){const c=stats(h).cur;if(MILES.includes(c))toast(`${c}-day chain on “${h.name}”. Keep it going!`)}
+}
+function select(id){
+  sel=id;vm=null;sheetOpen=true;render();
+  if(!isDesk())$('#detail').scrollTop=0;
+}
+function addHabit(name,c){
+  if(mode==='loading'){toast('Still loading your chains, one moment.');return}
+  const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const order=habits.reduce((a,h)=>Math.max(a,+h.order||0),0)+1;
+  const h={id,name,color:okc(c),created:today,order,days:{}};
+  habits.push(h);save(h);
+  if(isDesk()){sel=id;vm=null}
+  render();toast(`Added “${name}”. Open it and tap Mark today done.`);
+}
+function removeHabit(id){
+  const h=habits.find(x=>x.id===id);if(!h)return;
+  habits=habits.filter(x=>x.id!==id);drop(h);
+  if(sel===id){sel=isDesk()&&habits.length?sorted()[0].id:null;sheetOpen=false;vm=null}
+  render();
+  toast(`Deleted “${h.name}”.`,'Undo',()=>{gone.delete(h.id);habits.push(h);save(h);render()});
+}
+
+/* ---------- dialog ---------- */
+function swatches(){$('#sw').innerHTML=COLORS.map(c=>`<button type="button" data-color="${c}" style="--k:${c}" aria-label="Colour ${c}" aria-pressed="${c===color}"></button>`).join('')}
+function openDialog(h){
+  if(mode==='loading'){toast('Still loading your chains, one moment.');return}
+  edit=h?h.id:null;color=h?okc(h.color):COLORS[habits.length%COLORS.length];
+  $('#dt').textContent=h?'Edit habit':'New daily habit';
+  $('#hname').value=h?h.name:'';$('#ferr').hidden=true;
+  $('#del').hidden=!h;$('#fm').hidden=false;$('#confirm').hidden=true;
+  swatches();$('#ov').classList.add('open');
+  setTimeout(()=>$('#hname').focus(),40);
+}
+function closeDialog(){$('#ov').classList.remove('open');edit=null}
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#hname').value.trim().slice(0,60);
+  if(!name){$('#ferr').hidden=false;$('#hname').focus();return}
+  if(edit){const h=habits.find(x=>x.id===edit);if(h){h.name=name;h.color=color;save(h)}closeDialog();render()}
+  else{closeDialog();addHabit(name,color)}
+});
+$('#cancel').onclick=closeDialog;
+$('#del').onclick=()=>{const h=habits.find(x=>x.id===edit);if(!h)return;const t=stats(h).total;$('#ctext').textContent=`“${h.name}” and its ${t} logged ${t===1?'day':'days'} will be removed.`;$('#fm').hidden=true;$('#confirm').hidden=false;$('#keep').focus()};
+$('#keep').onclick=()=>{$('#fm').hidden=false;$('#confirm').hidden=true};
+$('#del2').onclick=()=>{const id=edit;closeDialog();removeHabit(id)};
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDialog()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ov').classList.contains('open'))closeDialog();else if(sheetOpen&&!isDesk()){sheetOpen=false;render()}}});
+
+/* ---------- toast ---------- */
+function toast(msg,act,fn){
+  clearTimeout(tt);$('#tmsg').textContent=msg;tfn=fn||null;
+  const b=$('#tact');b.hidden=!act;b.textContent=act||'';
+  $('#toast').classList.add('show');tt=setTimeout(()=>$('#toast').classList.remove('show'),act?6000:3200);
+}
+$('#tact').onclick=()=>{const f=tfn;tfn=null;$('#toast').classList.remove('show');f&&f()};
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,.card');if(!t||t.closest('#form')&&!t.dataset.color)return;
+  const d=t.dataset;
+  if(d.color){color=d.color;swatches();return}
+  if(d.tog!=null)return toggle(d.tog,today);
+  if(d.day)return toggle(sel,d.day);
+  if(d.open!=null)return select(d.open);
+  if(t.classList.contains('card'))return select(d.id);
+  if(d.preset!=null){const p=PRESETS[+d.preset];return p&&addHabit(p[0],p[1])}
+  if(d.new!=null)return openDialog(null);
+  if(d.edit!=null)return openDialog(habits.find(x=>x.id===d.edit));
+  if(d.back!=null){sheetOpen=false;return render()}
+  if(d.m){vm=new Date(vm.getFullYear(),vm.getMonth()+ +d.m,1);if(key(vm)>today)vm=parse(today.slice(0,8)+'01');return renderDetail()}
+});
+
+addEventListener('claude:export',e=>e.detail?.setRows?.('#list',sorted().map(h=>{const s=stats(h);return{Habit:h.name,'Current chain':String(s.cur),'Best chain':String(s.best),'Days done':String(s.total),'Done today':s.doneToday?'Yes':'No'}})));
+const tick=()=>{const k=key(new Date());if(k!==today){today=k;vm=null;render()}};
+setInterval(tick,60000);document.addEventListener('visibilitychange',tick);
+matchMedia('(min-width:900px)').addEventListener('change',()=>{if(isDesk()&&!sel&&habits.length)sel=sorted()[0].id;render()});
+
+/* ---------- boot ---------- */
+function local(msg){
+  mode='local';habits=lsLoad().map(h=>({...h,color:okc(h.color),days:{...(h.days||{})}}));
+  note=msg||'Saved in this browser only.';
+  if(isDesk()&&!habits.some(h=>h.id===sel))sel=habits.length?sorted()[0].id:null;
+  render();
+}
+function onSnap(s){
+  if(mode==='loading'&&s.metadata?.fromCache&&!s.docs.length)return;
+  clearTimeout(lt);
+  const mine=new Map(habits.filter(h=>pend.has(h.id)).map(h=>[h.id,h])),next=[];
+  for(const d of s.docs){
+    if(gone.has(d.id))continue;
+    if(mine.has(d.id)){next.push(mine.get(d.id));mine.delete(d.id);continue}
+    const v=d.data()||{};
+    next.push({id:d.id,name:String(v.name||'Untitled'),color:okc(v.color),created:String(v.created||today),order:+v.order||0,days:{...(v.days||{})}});
+  }
+  mine.forEach(h=>next.push(h));
+  habits=next;
+  if(mode==='loading'){
+    mode='db';slow=false;note='Synced to your Claude account, so your chains follow you between phone and computer.';
+    if(isDesk()&&!habits.some(h=>h.id===sel))sel=habits.length?sorted()[0].id:null;
+  }
+  render();
+}
+async function boot(){
+  render();
+  const c=window.claude;
+  if(!c?.use)return local();
+  lt=setTimeout(()=>{slow=true;render()},10000);
+  try{
+    const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+    const uid=d&&u?await u.id():null;
+    if(!d||!uid){clearTimeout(lt);return local()}
+    db=d;base='data/users/'+uid;
+    db.collection(base).onSnapshot(onSnap,()=>{
+      clearTimeout(lt);
+      if(mode==='loading')local('Couldn’t reach your saved chains, so this visit saves in this browser only.');
+      else toast('Connection lost. Reopen the page if changes stop saving.');
+    });
+  }catch(e){clearTimeout(lt);local()}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({sel,open:sheetOpen}));
+const start=d=>{sel=d?.sel||null;sheetOpen=!!d?.open;boot()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
